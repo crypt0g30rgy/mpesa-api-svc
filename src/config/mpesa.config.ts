@@ -17,6 +17,7 @@ export default () => ({
     timeoutUrl: process.env.MPESA_TIMEOUT_CALLBACK_URL,
     resultUrl: process.env.MPESA_RESULT_CALLBACK_URL,
     stkResultUrl: process.env.MPESA_STK_RESULT_CALLBACK_URL,
+    b2bCommandId: process.env.MPESA_b2b_COMMAND_ID,
 
     // B2C config
     b2cConsumerKey: process.env.MPESA_B2C_CONSUMER_KEY,

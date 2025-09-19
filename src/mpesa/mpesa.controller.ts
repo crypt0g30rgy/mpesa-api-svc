@@ -23,13 +23,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { STKPushDto } from './dto/stkpush.dto';
+import { B2BTransactionDto } from './dto/create-mpesa-b2b-dto';
 
 @ApiTags('M-Pesa') // Groups all endpoints under "M-Pesa" in Swagger
 @Controller('mpesa')
 export class MpesaController {
   private readonly logger = new Logger(MpesaController.name);
 
-  constructor(private readonly mpesaService: MpesaService) {}
+  constructor(private readonly mpesaService: MpesaService) { }
 
   // debug purposes
   @Get('access-token')
@@ -67,10 +68,8 @@ export class MpesaController {
     description: 'Initiates a Business-to-Customer (B2C) transaction.',
   })
   @ApiQuery({
-    name: 'hardcoded',
-    required: false,
-    description:
-      'If true, uses hardcoded security credentials instead of generating dynamically.',
+    name: 'hardcoded', enum: ['true', 'false'], description:
+      'If true, uses hardcoded security credentials instead of generating dynamically.', required: true
   })
   @ApiBody({
     schema: {
@@ -127,9 +126,8 @@ export class MpesaController {
     description: 'Checks the balance of an M-Pesa shortcode account.',
   })
   @ApiQuery({
-    name: 'hardcoded',
-    required: false,
-    description: 'If true, uses hardcoded security credentials.',
+    name: 'hardcoded', enum: ['true', 'false'], description:
+      'If true, uses hardcoded security credentials instead of generating dynamically.', required: true
   })
   @ApiResponse({
     status: 200,
@@ -237,9 +235,41 @@ export class MpesaController {
     return { ResultCode: 0, ResultDesc: 'Received successfully' };
   }
 
-  @Post('b2b')
-  async b2bTransaction(@Body() any) {
-    return await this.mpesaService.createB2BTransaction();
+  @Post('init-topup')
+  @ApiOperation({
+    summary: 'Initiate B2C TopUp Transaction',
+    description: 'Initiates a Business-to-Customer (B2C) transaction.',
+  })
+  @ApiQuery({
+    name: 'hardcoded', enum: ['true', 'false'], description:
+      'If true, uses hardcoded security credentials instead of generating dynamically.', required: true
+  })
+  @ApiBody({
+    schema: {
+      example: {
+        amount: 10,
+        remarks: 'Payout for order #123',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'B2C topup transaction initiated successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid request or missing parameters.',
+  })
+  async b2bTransaction(
+    @Body() dto: B2BTransactionDto,
+    @Query('hardcoded') hardcoded?: string,
+  ) {
+    const useHardcoded = hardcoded === 'true';
+    return await this.mpesaService.createB2BTransaction(
+      dto.amount,
+      dto.remarks,
+      useHardcoded,
+    );
   }
 
   @Post('c2b')

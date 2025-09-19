@@ -24,6 +24,7 @@ export class MpesaService {
   private b2cShortCode: string;
   private commandId: string;
   private hardCodedCreds: string;
+  private b2bCommandId: string;
 
   private c2bConsumerKey: string;
   private c2bConsumerSecret: string;
@@ -49,6 +50,7 @@ export class MpesaService {
     this.commandId = mpesaConfig.commandId;
     this.b2cShortCode = mpesaConfig.b2cShortCode;
     this.hardCodedCreds = mpesaConfig.hardCodedCreds;
+    this.b2bCommandId = mpesaConfig.b2bCommandId;
 
     this.c2bConsumerKey = mpesaConfig.c2bConsumerKey;
     this.c2bConsumerSecret = mpesaConfig.c2bConsumerSecret;
@@ -269,11 +271,57 @@ export class MpesaService {
     return Buffer.from(data).toString('base64');
   }
 
-  registerC2BTransaction() {
-    return 'This endpoint intiates a C2B transaction';
+  // B2C Account TopUp
+  async createB2BTransaction(
+    amount: number,
+    remarks: string,
+    useHardcoded: boolean = false // new parameter
+  ): Promise<any> {
+    const tokenB2C = await this.createAccessToken('b2c');
+
+    const securityCredentials = useHardcoded
+      ? this.configService.get<string>('MPESA_SECURITY_CREDENTIAL')!
+      : this.createSecurityCredentials();
+
+    const payload = {
+      Initiator: this.initiatorName,
+      SecurityCredential: securityCredentials,
+      CommandID: this.b2bCommandId,
+      SenderIdentifierType: '4',
+      RecieverIdentifierType: '4',
+      Amount: amount,
+      PartyA: this.b2cShortCode,
+      PartyB: this.b2cShortCode,
+      Remarks: remarks,
+      QueueTimeOutURL: this.timeoutUrl,
+      ResultURL: this.resultUrl,
+    };
+
+    try {
+      const response = await axios.post(
+        `${this.baseUrl}/mpesa/b2b/v1/paymentrequest`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${tokenB2C}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 10000,
+        },
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error(
+        'Error creating B2B transaction:',
+        error.response?.data || error.message,
+      );
+      throw new Error('Failed to create B2B transaction');
+    }
   }
 
-  createB2BTransaction() {
-    return 'This endpoint intiates a B2B transaction';
+
+  registerC2BTransaction() {
+    return 'This endpoint intiates a C2B transaction';
   }
 }
