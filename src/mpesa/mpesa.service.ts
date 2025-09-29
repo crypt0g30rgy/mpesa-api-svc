@@ -324,4 +324,50 @@ export class MpesaService {
   registerC2BTransaction() {
     return 'This endpoint intiates a C2B transaction';
   }
+
+  async reverseTransaction(
+    transactionId: string, amount: number, useHardcoded: boolean = false, remarks: string = 'Reversal Request'
+  ) : Promise<any> {
+    const tokenB2C = this.createAccessToken('b2c');
+
+    const securityCredentials = useHardcoded
+      ? this.configService.get<string>('MPESA_SECURITY_CREDENTIAL')!
+      : this.createSecurityCredentials();
+
+    const payload = { 
+      Initiator: this.initiatorName,
+      SecurityCredential: securityCredentials,
+      CommandID: 'TransactionReversal',
+      Amount: amount, // Specify the amount to reverse
+      ReceiverParty: this.b2cShortCode,
+      RecieverIdentifierType: '11', // Typically 11 for MSISDN
+      TransactionID: transactionId,
+      Remarks: remarks,
+      QueueTimeOutURL: this.timeoutUrl,
+      ResultURL: this.resultUrl,
+    };
+
+    try {
+      const response = await axios.post(
+        `${this.baseUrl}/mpesa/reversal/v1/request`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${tokenB2C}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 10000,
+        },
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error(
+        'Error creating transaction reversal:',
+        error.response?.data || error.message,
+      );
+      throw new Error('Failed to create transaction reversal');
+    }
+  }
+
 }

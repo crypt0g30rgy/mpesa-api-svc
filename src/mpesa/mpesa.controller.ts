@@ -276,4 +276,43 @@ export class MpesaController {
   async c2bPayment(@Body() any) {
     return await this.mpesaService.registerC2BTransaction();
   }
+
+  @Post('reverse')
+  @ApiOperation({
+    summary: 'Initiate Transaction Reversal',
+    description: 'Initiates a transaction reversal request.',
+  })
+  @ApiQuery({
+    name: 'hardcoded', enum: ['true', 'false'], description:
+      'If true, uses hardcoded security credentials instead of generating dynamically.', required: true
+  })
+  @ApiBody({
+    schema: {
+      example: {
+        transactionId: 'LK451H35OP',
+        amount: 1000,
+        remarks: 'Reversal for transaction LK451H35OP',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Transaction reversal initiated successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid request or missing parameters.',
+  })
+  async reverseTransaction(
+    @Body() body: { transactionId: string; amount: number; remarks?: string },
+    @Query('hardcoded') hardcoded?: string,
+  ) {
+    const useHardcoded = hardcoded === 'true';
+    return await this.mpesaService.reverseTransaction(
+      body.transactionId,
+      body.amount,
+      useHardcoded,
+      body.remarks || 'Reversal Request',
+    );
+  }
 }
