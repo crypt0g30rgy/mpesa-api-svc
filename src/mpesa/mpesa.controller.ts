@@ -76,7 +76,7 @@ export class MpesaController {
       example: {
         amount: 1000,
         phoneNumber: '254712345678',
-        remarks: 'Payout for order #123',
+        remarks: 'Payout',
       },
     },
   })
@@ -111,8 +111,8 @@ export class MpesaController {
       example: {
         phoneNumber: '254712345678',
         amount: 500,
-        transactionDesc: 'Order payment #123',
-        accountReference: 'Invoice123',
+        transactionDesc: 'Payment',
+        accountReference: 'Invoice',
       },
     },
   })
@@ -248,7 +248,7 @@ export class MpesaController {
     schema: {
       example: {
         amount: 10,
-        remarks: 'Payout for order #123',
+        remarks: 'Payout',
       },
     },
   })
