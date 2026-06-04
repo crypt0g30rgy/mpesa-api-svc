@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mpesa-api-svc
+    env_file:
+      - .env.development
+    # reuse an already-running protonvpn container named "protonvpn"
+    network_mode: "container:vpn-cron"
+    environment:
+      - NODE_ENV=production
+      - PORT=3005
+    restart: on-failure
+
+networks:
+  vpn_net:
+    external: true

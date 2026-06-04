@@ -2,6 +2,7 @@ import { Module, OnModuleInit } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { MpesaModule } from './mpesa/mpesa.module';
+import { DiagnosticsModule } from './diagnostics/diagnostics.module';
 import { ConfigModule } from '@nestjs/config';
 import mpesaConfig from './config/mpesa.config';
 import * as Joi from 'joi';
@@ -57,6 +58,7 @@ import { setupAxiosRequestLogger } from './common/interceptors/axios.interceptor
       }),
     }),
     MpesaModule,
+    DiagnosticsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

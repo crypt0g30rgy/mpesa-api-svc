@@ -171,6 +171,8 @@ export class MpesaService {
         },
       );
 
+      console.log(response.data )
+
       return response.data;
     } catch (error) {
       console.error(
@@ -200,7 +202,7 @@ export class MpesaService {
       IdentifierType: '4', // '4' usually denotes organization/shortcode
       Remarks: 'Account Balance Check',
       QueueTimeOutURL: this.timeoutUrl,
-      ResultURL: this.resultUrl,
+      ResultURL: this.timeoutUrl,
     };
 
     console.log('Account Balance Payload:', payload);
